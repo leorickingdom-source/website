@@ -1,0 +1,13 @@
+# Dependencies (none today — static site — but just in case)
+node_modules/
+
+# Duplicate source originals — the site references assets/, not uploads/
+uploads/
+
+# Vercel CLI local link dir
+.vercel/
+
+# Local tooling / editor / OS noise
+.claude/
+.DS_Store
+Thumbs.db

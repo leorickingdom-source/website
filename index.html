@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hide and Seeds — CG Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Archivo:wght@700;800;900&family=Anton&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:        oklch(0.165 0.008 70);
+    --bg-2:      oklch(0.205 0.010 70);
+    --bg-3:      oklch(0.255 0.012 70);
+    --text:      oklch(0.955 0.006 85);
+    --muted:     oklch(0.74 0.012 78);
+    --faint:     oklch(0.55 0.012 78);
+    --line:      oklch(0.32 0.010 70);
+    --line-soft: oklch(0.26 0.010 70);
+    --accent:    #fbc810;
+    --accent-ink:#231708;
+    --font-display:'Bricolage Grotesque';
+    --maxw:1320px;
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:'Manrope',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:var(--font-display),'Bricolage Grotesque',sans-serif;font-weight:800;line-height:0.98;margin:0;letter-spacing:-0.015em;text-wrap:balance;}
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--accent);color:var(--accent-ink);}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 40px;}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:10px;}
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--accent);display:inline-block;}
+  .mono{font-family:'Space Mono',monospace;}
+
+  /* grain overlay util */
+  .grain-on body, body.grain::after{}
+  body.grain::after{
+    content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;
+    background-image:var(--grain);opacity:0.045;mix-blend-mode:overlay;
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    display:flex;align-items:center;gap:28px;
+    padding:22px 40px;transition:background .4s ease, padding .4s ease, border-color .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  .nav.scrolled{background:color-mix(in oklch, var(--bg) 86%, transparent);backdrop-filter:blur(14px) saturate(1.2);padding:14px 40px;border-bottom:1px solid var(--line-soft);}
+  .nav .nav-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:36px;}
+  .nav .logo{display:flex;align-items:center;}
+  .nav .logo img{height:56px;width:auto;display:block;transition:height .4s ease;filter:drop-shadow(0 4px 16px rgba(0,0,0,.35));}
+  .nav.scrolled .logo img{height:44px;}
+  .nav .links{display:flex;gap:26px;}
+  .nav .links.links-l{justify-content:flex-end;}
+  .nav .links a{font-size:14px;font-weight:500;color:var(--muted);position:relative;padding:4px 0;transition:color .2s;}
+  .nav .links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1.5px;background:var(--accent);transition:width .25s ease;}
+  .nav .links a:hover{color:var(--text);}
+  .nav .links a:hover::after{width:100%;}
+  .nav .nav-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+  .nav .nav-soc{display:flex;gap:13px;}
+  .nav .soc{display:flex;gap:13px;}
+  .nav .soc a{font-family:'Space Mono',monospace;font-size:11px;color:var(--faint);letter-spacing:.05em;transition:color .2s;}
+  .nav .soc a:hover{color:var(--accent);}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;border-radius:40px;
+    font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    padding:11px 20px;cursor:pointer;border:1px solid var(--line);color:var(--text);background:transparent;
+    transition:all .25s ease;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--text);transform:translateY(-1px);}
+  .btn.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;}
+  .btn.solid:hover{filter:brightness(1.08);box-shadow:0 8px 24px -8px var(--accent);}
+  .burger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+  .burger span{width:24px;height:2px;background:var(--text);display:block;}
+
+  /* ---------- HERO (logo-masked reel reveal) ---------- */
+  .hero{position:relative;height:235vh;background:var(--bg);--contentOp:0;--contentY:26px;}
+  .hero-sticky{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;display:flex;align-items:flex-end;--hole:40vmin;--scrim:0;--hintOp:1;}
+  .reel-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#0c0a08;}
+  .reel-grain{position:absolute;inset:0;z-index:1;background:var(--grain);opacity:.055;mix-blend-mode:overlay;pointer-events:none;}
+  .hero-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--scrim);
+    background:linear-gradient(180deg, oklch(0.165 0.008 70 /.42) 0%, transparent 24%, transparent 50%, oklch(0.165 0.008 70 /.8) 88%, var(--bg) 100%);}
+  .hero-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--scrim);box-shadow:inset 0 0 240px 40px oklch(0.10 0.01 70 /.7);}
+
+  /* dark cover with the hide & seeds logo punched out as the reveal window */
+  .intro-cover{position:absolute;inset:0;z-index:5;background:var(--bg);pointer-events:none;
+    -webkit-mask-image:-webkit-linear-gradient(#000,#000), url("assets/hns-logo-mask.png");
+    -webkit-mask-repeat:no-repeat,no-repeat;-webkit-mask-position:center,center;
+    -webkit-mask-size:101% 101%, var(--hole);-webkit-mask-composite:xor;
+    mask-image:linear-gradient(#000,#000), url("assets/hns-logo-mask.png");
+    mask-repeat:no-repeat,no-repeat;mask-position:center,center;
+    mask-size:101% 101%, var(--hole);mask-composite:exclude;}
+  .intro-hint{position:absolute;left:0;right:0;bottom:40px;z-index:6;text-align:center;pointer-events:none;
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);
+    opacity:var(--hintOp);display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .intro-hint .ln{width:1px;height:30px;background:linear-gradient(var(--accent),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top;}
+  @keyframes cue{0%,100%{transform:scaleY(.4);opacity:.5;}50%{transform:scaleY(1);opacity:1;}}
+
+  .hero .content{position:relative;z-index:4;width:100%;padding-bottom:8vh;opacity:var(--contentOp);transform:translateY(var(--contentY));will-change:opacity,transform;}
+  .hero h1{font-size:clamp(54px,9.2vw,142px);text-transform:none;line-height:0.96;}
+  .hero h1 em{font-style:normal;color:var(--accent);}
+  .hero .sub{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-top:34px;}
+  .hero .sub p{max-width:440px;color:var(--muted);font-size:16.5px;margin:0;}
+  .hero .cta{display:flex;gap:14px;flex-wrap:wrap;}
+  .hero .toptag{position:absolute;top:13vh;right:40px;z-index:4;display:flex;align-items:center;gap:11px;font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);opacity:var(--contentOp);}
+  .hero .toptag .pulse{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklch,var(--accent) 70%,transparent);}70%{box-shadow:0 0 0 12px transparent;}100%{box-shadow:0 0 0 0 transparent;}}
+
+  /* ---------- REVEAL ---------- */
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1);}
+  .reveal.in{opacity:1;transform:none;}
+  .reveal.d1{transition-delay:.08s;}.reveal.d2{transition-delay:.16s;}.reveal.d3{transition-delay:.24s;}
+
+  /* ---------- SECTION SHELL ---------- */
+  .section{padding:120px 0;}
+  .sec-label{display:flex;align-items:center;gap:14px;margin-bottom:40px;}
+  .sec-label .num{font-family:'Space Mono',monospace;font-size:12px;color:var(--faint);}
+  .sec-label .ttl{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+  .sec-label .rule{flex:1;height:1px;background:var(--line-soft);}
+
+  /* ---------- ABOUT ---------- */
+  .about{position:relative;}
+  .about .statement{font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-0.02em;line-height:1.1;max-width:980px;}
+  .about .statement em{font-style:normal;color:var(--accent);}
+  .about .grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:64px;align-items:start;}
+  .about .grid p{color:var(--muted);font-size:16.5px;max-width:520px;}
+  .stats{display:flex;gap:48px;flex-wrap:wrap;}
+  .stats .stat .n{font-family:var(--font-display);font-weight:800;font-size:52px;color:var(--text);line-height:1;}
+  .stats .stat .n em{color:var(--accent);font-style:normal;}
+  .stats .stat .l{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:8px;}
+
+  /* ---------- WORK ---------- */
+  .work-row{position:relative;height:78vh;min-height:520px;display:flex;align-items:flex-end;overflow:hidden;cursor:pointer;}
+  .work-row + .work-row{margin-top:14px;}
+  .work-row .frame{position:absolute;inset:0;z-index:0;transition:transform 1.1s cubic-bezier(.16,1,.3,1);}
+  .work-row:hover .frame{transform:scale(1.045);}
+  .work-row .frame::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.08;mix-blend-mode:overlay;}
+  .work-row .scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(95deg, oklch(0.12 0.01 70 /.84) 0%, oklch(0.12 0.01 70 /.5) 38%, transparent 68%), linear-gradient(0deg, oklch(0.12 0.01 70 /.6), transparent 40%);}
+  .work-row .info{position:relative;z-index:2;padding:0 0 56px;width:100%;}
+  .work-row .pmeta{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .work-row .pmeta .idx{font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);}
+  .work-row .pmeta .cat{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:5px 13px;}
+  .work-row h3{font-size:clamp(36px,5.5vw,76px);text-transform:none;}
+  .work-row .view{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.05em;color:var(--text);}
+  .work-row .view .arrow{display:inline-block;transition:transform .3s;}
+  .work-row:hover .view .arrow{transform:translateX(8px);color:var(--accent);}
+  .work-row .view .line{display:inline-block;width:34px;height:1px;background:var(--accent);transition:width .3s;}
+  .work-row:hover .view .line{width:54px;}
+  .asset-tag{position:absolute;top:24px;right:32px;z-index:2;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;color:color-mix(in oklch,var(--text) 55%,transparent);text-transform:uppercase;}
+
+  /* placeholder frame moods */
+  .mood-a{background:radial-gradient(70% 90% at 20% 20%, color-mix(in oklch,var(--accent) 40%,transparent), transparent 60%), linear-gradient(150deg, oklch(0.26 0.05 40), oklch(0.16 0.02 60));}
+  .mood-b{background:radial-gradient(70% 90% at 80% 30%, oklch(0.42 0.12 250 /.7), transparent 60%), linear-gradient(150deg, oklch(0.22 0.05 250), oklch(0.15 0.02 250));}
+  .mood-c{background:radial-gradient(70% 90% at 30% 80%, oklch(0.46 0.13 150 /.6), transparent 60%), linear-gradient(150deg, oklch(0.24 0.05 160), oklch(0.15 0.02 150));}
+  .mood-d{background:radial-gradient(70% 90% at 70% 30%, oklch(0.44 0.13 330 /.6), transparent 60%), linear-gradient(150deg, oklch(0.24 0.06 330), oklch(0.15 0.02 320));}
+
+  .work-foot{display:flex;justify-content:center;margin-top:60px;}
+
+  /* ---------- CAPABILITIES ---------- */
+  .caps{border-top:1px solid var(--line-soft);}
+  .cap{display:grid;grid-template-columns:80px 1fr auto;gap:30px;align-items:center;padding:34px 8px;border-bottom:1px solid var(--line-soft);transition:padding .35s ease, background .35s;cursor:default;}
+  .cap:hover{padding-left:24px;background:linear-gradient(90deg, color-mix(in oklch,var(--accent) 7%, transparent), transparent 60%);}
+  .cap .cn{font-family:'Space Mono',monospace;font-size:13px;color:var(--faint);}
+  .cap h3{font-size:clamp(26px,3.4vw,44px);text-transform:none;transition:color .3s;}
+  .cap:hover h3{color:var(--accent);}
+  .cap .tags{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);text-align:right;max-width:300px;}
+
+  /* ---------- NEWS ---------- */
+  .news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .ncard{display:flex;flex-direction:column;background:var(--bg-2);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;transition:transform .4s cubic-bezier(.16,1,.3,1), border-color .4s;}
+  .ncard:hover{transform:translateY(-6px);border-color:var(--line);}
+  .ncard .thumb{height:200px;position:relative;overflow:hidden;}
+  .ncard .thumb > div{position:absolute;inset:0;transition:transform .6s cubic-bezier(.16,1,.3,1);}
+  .ncard:hover .thumb > div{transform:scale(1.06);}
+  .ncard .thumb::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.08;mix-blend-mode:overlay;}
+  .ncard .body{padding:24px 24px 28px;display:flex;flex-direction:column;gap:12px;flex:1;}
+  .ncard .date{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
+  .ncard h3{font-size:21px;font-weight:700;line-height:1.18;text-transform:none;letter-spacing:-0.01em;}
+  .ncard p{color:var(--muted);font-size:14.5px;margin:0;flex:1;}
+  .ncard .more{font-family:'Space Mono',monospace;font-size:12px;color:var(--text);display:inline-flex;gap:8px;align-items:center;}
+  .ncard:hover .more{color:var(--accent);}
+
+  /* ---------- CLIENTS ---------- */
+  .clients{border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:64px 0;overflow:hidden;}
+  .marquee{display:flex;gap:0;width:max-content;animation:scroll 38s linear infinite;}
+  .marquee:hover{animation-play-state:paused;}
+  .clogo{width:200px;height:78px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-right:1px solid var(--line-soft);}
+  .clogo span{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;color:var(--faint);transition:color .3s;}
+  .clogo:hover span{color:var(--text);}
+  @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  /* ---------- CTA ---------- */
+  .cta-band{position:relative;text-align:center;padding:150px 0;overflow:hidden;}
+  .cta-band .glow{position:absolute;inset:0;z-index:0;background:radial-gradient(50% 80% at 50% 120%, color-mix(in oklch,var(--accent) 30%, transparent), transparent 70%);}
+  .cta-band .inner{position:relative;z-index:1;}
+  .cta-band h2{font-size:clamp(40px,7vw,104px);text-transform:none;}
+  .cta-band h2 em{font-style:normal;color:var(--accent);}
+  .cta-band p{color:var(--muted);margin:24px auto 38px;max-width:520px;font-size:17px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line-soft);padding:72px 0 40px;}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;}
+  .foot-grid .logo{display:flex;align-items:center;margin-bottom:22px;}
+  .foot-grid .logo img{height:74px;width:auto;display:block;}
+  .foot-grid address{font-style:normal;color:var(--muted);font-size:15px;line-height:1.8;}
+  .foot-grid a.email{color:var(--text);border-bottom:1px solid var(--accent);padding-bottom:2px;}
+  .foot-grid h4{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 0 18px;font-weight:400;}
+  .foot-grid ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;}
+  .foot-grid ul a{color:var(--muted);font-size:15px;transition:color .2s;}
+  .foot-grid ul a:hover{color:var(--accent);}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:64px;padding-top:28px;border-top:1px solid var(--line-soft);flex-wrap:wrap;gap:16px;}
+  .foot-bottom span{font-family:'Space Mono',monospace;font-size:12px;color:var(--faint);}
+
+  /* ---------- MOBILE MENU ---------- */
+  .mobile-menu{position:fixed;inset:0;z-index:1500;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:40px;transform:translateY(-101%);transition:transform .5s cubic-bezier(.16,1,.3,1);}
+  body.menu-open .mobile-menu{transform:none;}
+  body.menu-open{overflow:hidden;}
+  .mobile-menu a{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,9vw,56px);color:var(--text);line-height:1.1;}
+  .mobile-menu a:hover{color:var(--accent);}
+  .mobile-menu .close{position:absolute;top:26px;right:26px;font-size:26px;color:var(--muted);cursor:pointer;line-height:1;}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    .wrap{padding:0 22px;}
+    .nav{padding:18px 22px;}
+    .nav .links,.nav .soc{display:none;}
+    .burger{display:flex;}
+    .nav-right .btn{display:none;}
+    .about .grid{grid-template-columns:1fr;gap:34px;}
+    .news-grid{grid-template-columns:1fr;}
+    .cap{grid-template-columns:44px 1fr;gap:16px;}
+    .cap .tags{display:none;}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+    .hero .toptag{display:none;}
+    .section{padding:84px 0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;}
+    .hero{height:100svh;--contentOp:1;--contentY:0px;}
+    .hero-sticky{--scrim:1;--hintOp:0;}
+    .intro-cover,.intro-hint{display:none;}
+  }
+</style>
+</head>
+<body class="grain">
+
+  <!-- NAV -->
+  <nav class="nav" id="nav" data-screen-label="nav">
+    <div class="soc nav-soc">
+      <a href="https://www.facebook.com/hideandseeds" target="_blank" rel="noopener">FB</a>
+      <a href="https://www.linkedin.com/company/hide-and-seeds/" target="_blank" rel="noopener">IN</a>
+      <a href="https://www.youtube.com/channel/UCpOwu_qczLWLpKOR0KmR1_w" target="_blank" rel="noopener">YT</a>
+    </div>
+    <div class="nav-center">
+      <div class="links links-l">
+        <a href="#top">Home</a>
+        <a href="#capabilities">Services</a>
+        <a href="#work">Portfolio</a>
+      </div>
+      <a class="logo" href="#top"><img src="assets/hns-logo.png" alt="Hide &amp; Seeds" /></a>
+      <div class="links links-r">
+        <a href="#about">Team</a>
+        <a href="#cta">Career</a>
+        <a href="#news">News</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <a class="btn solid" href="#cta">Start a project</a>
+      <div class="burger" id="burger"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="top" data-screen-label="hero">
+    <div class="hero-sticky">
+      <video class="reel-video" id="reel" autoplay muted loop playsinline preload="auto">
+        <source src="assets/demoreel.mp4" type="video/mp4" />
+      </video>
+      <div class="reel-grain"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-vignette"></div>
+      <div class="intro-cover" id="introCover"></div>
+      <div class="intro-hint" id="introHint">Scroll to enter<span class="ln"></span></div>
+      <div class="toptag"><span class="pulse"></span> SHOWREEL 2025 · 02:14</div>
+      <div class="content wrap">
+        <div style="margin-bottom:30px"><span class="eyebrow">Award-winning CG studio · Malaysia</span></div>
+        <h1>We bring<br />ideas to <em>life.</em></h1>
+        <div class="sub">
+          <p>Hide and Seeds is a CG studio crafting cinematic, commercials, and animation that are built to make people <em style="color:var(--text);font-style:normal;font-weight:600;">feel</em> something.</p>
+          <div class="cta">
+            <a class="btn solid" href="#work">See our work</a>
+            <a class="btn" href="#cta">Start a project</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ABOUT -->
+    <section class="section about wrap" id="about" data-screen-label="about">
+      <div class="sec-label reveal"><span class="num">(01)</span><span class="ttl">The Studio</span><span class="rule"></span></div>
+      <p class="statement reveal">We named ourselves after the playful spirit of <em>hide &amp; seek</em> and the quiet potential of a <em>seed</em>. Every project is a small idea we help grow into something cinematic.</p>
+      <div class="grid">
+        <p class="reveal">An award-winning team dedicated to high-quality CG, character animation, and visual effects. Our process is built for smooth, enjoyable collaboration — a supportive environment where creativity thrives and every project gets room to bloom.</p>
+        <div class="stats reveal d1">
+          <div class="stat"><div class="n"><em>12</em>+</div><div class="l">Years crafting CG</div></div>
+          <div class="stat"><div class="n">200<em>+</em></div><div class="l">Projects delivered</div></div>
+          <div class="stat"><div class="n"><em>15</em></div><div class="l">Awards &amp; nods</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work" data-screen-label="work">
+      <div class="wrap"><div class="sec-label reveal"><span class="num">(02)</span><span class="ttl">Selected Work</span><span class="rule"></span></div></div>
+
+      <div class="work-row reveal" data-screen-label="project-1">
+        <div class="frame mood-a"></div><div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">01</span><span class="cat">Film · CGI</span></div>
+          <h3>Echoes of the Wild</h3>
+          <span class="view"><span class="line"></span> View project <span class="arrow">→</span></span>
+        </div>
+      </div>
+
+      <div class="work-row reveal" data-screen-label="project-2">
+        <div class="frame mood-b"></div><div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">02</span><span class="cat">Commercial · Animation</span></div>
+          <h3>Biji Buddy Bash</h3>
+          <span class="view"><span class="line"></span> View project <span class="arrow">→</span></span>
+        </div>
+      </div>
+
+      <div class="work-row reveal" data-screen-label="project-3">
+        <div class="frame mood-c"></div><div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">03</span><span class="cat">Cinematic · VFX</span></div>
+          <h3>Seeds of Tomorrow</h3>
+          <span class="view"><span class="line"></span> View project <span class="arrow">→</span></span>
+        </div>
+      </div>
+
+      <div class="work-row reveal" data-screen-label="project-4">
+        <div class="frame mood-d"></div><div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">04</span><span class="cat">Character · Animation</span></div>
+          <h3>The Lantern Keeper</h3>
+          <span class="view"><span class="line"></span> View project <span class="arrow">→</span></span>
+        </div>
+      </div>
+
+      <div class="work-foot reveal"><a class="btn" href="#">View full portfolio →</a></div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section class="section wrap" id="capabilities" data-screen-label="capabilities">
+      <div class="sec-label reveal"><span class="num">(03)</span><span class="ttl">What We Do</span><span class="rule"></span></div>
+      <div class="caps">
+        <div class="cap reveal"><span class="cn">A.</span><h3>CG &amp; 3D Production</h3><span class="tags">Modeling · Look-dev · Lighting</span></div>
+        <div class="cap reveal"><span class="cn">B.</span><h3>Character Animation</h3><span class="tags">Rigging · Performance · Motion</span></div>
+        <div class="cap reveal"><span class="cn">C.</span><h3>VFX &amp; Compositing</h3><span class="tags">FX · Comp · Finishing</span></div>
+        <div class="cap reveal"><span class="cn">D.</span><h3>Commercials &amp; Cinematics</h3><span class="tags">Concept · Direction · Delivery</span></div>
+      </div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="section wrap" id="news" data-screen-label="news">
+      <div class="sec-label reveal"><span class="num">(04)</span><span class="ttl">Latest News</span><span class="rule"></span></div>
+      <div class="news-grid">
+        <article class="ncard reveal">
+          <div class="thumb"><div class="mood-a"></div></div>
+          <div class="body">
+            <span class="date">Studio · Nov 2025</span>
+            <h3>Hide and Seeds 2.2</h3>
+            <p>We've unveiled our upgraded working environment — built to keep challenging ourselves and deliver even greater commercial and cinematic work.</p>
+            <span class="more">Read more →</span>
+          </div>
+        </article>
+        <article class="ncard reveal d1">
+          <div class="thumb"><div class="mood-c"></div></div>
+          <div class="body">
+            <span class="date">Press · The Star</span>
+            <h3>Biji Buddy Bash</h3>
+            <p>18 young creators awarded RM55,000 in a design competition we co-organised — showcasing Malaysia's vibrant creative talent.</p>
+            <span class="more">Read more →</span>
+          </div>
+        </article>
+        <article class="ncard reveal d2">
+          <div class="thumb"><div class="mood-b"></div></div>
+          <div class="body">
+            <span class="date">Interview · Sin Chew</span>
+            <h3>A Chill Take on Gen Z at Work</h3>
+            <p>The crew sat down with Sin Chew Daily to bust the so-called "Gen Z workplace myths" — spoiler: it's not what you think.</p>
+            <span class="more">Read more →</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="clients" data-screen-label="clients">
+      <div class="wrap" style="margin-bottom:36px"><div class="sec-label reveal" style="margin-bottom:0"><span class="num">(05)</span><span class="ttl">Trusted By</span><span class="rule"></span></div></div>
+      <div class="marquee" id="marquee"></div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band" id="cta" data-screen-label="cta">
+      <div class="glow"></div>
+      <div class="inner wrap">
+        <span class="eyebrow reveal" style="justify-content:center">Have an idea?</span>
+        <h2 class="reveal d1" style="margin-top:22px">Let's grow it <em>together.</em></h2>
+        <p class="reveal d2">Tell us what you're dreaming up. We'll help you hide the hard parts and seed something cinematic.</p>
+        <div class="reveal d2" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn solid" href="mailto:hello@hideandseeds.com">Start a project →</a><a class="btn" href="#work">Browse work</a></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer data-screen-label="footer">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="logo"><img src="assets/hns-logo.png" alt="Hide &amp; Seeds" /></div>
+          <address>
+            Bandar Puteri Puchong<br />47100 Puchong, Selangor, Malaysia<br /><br />
+            <a class="email" href="mailto:hello@hideandseeds.com">hello@hideandseeds.com</a>
+          </address>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul><li><a href="#top">Home</a></li><li><a href="#capabilities">Services</a></li><li><a href="#work">Portfolio</a></li><li><a href="#about">Team</a></li></ul>
+        </div>
+        <div>
+          <h4>More</h4>
+          <ul><li><a href="#cta">Career</a></li><li><a href="#news">News</a></li><li><a href="#cta">Contact</a></li></ul>
+        </div>
+        <div>
+          <h4>Follow</h4>
+          <ul>
+            <li><a href="https://www.facebook.com/hideandseeds" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a href="https://www.linkedin.com/company/hide-and-seeds/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://www.youtube.com/channel/UCpOwu_qczLWLpKOR0KmR1_w" target="_blank" rel="noopener">YouTube</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2025 Hide And Seeds Production. All rights reserved.</span>
+        <span>Fun &amp; Inspire Impact</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="close" aria-label="Close menu">✕</div>
+    <a href="#top">Home</a>
+    <a href="#capabilities">Services</a>
+    <a href="#work">Portfolio</a>
+    <a href="#about">Team</a>
+    <a href="#cta">Career</a>
+    <a href="#news">News</a>
+  </div>
+
+  <!-- TWEAKS ISLAND -->
+  <div id="tweaks-root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+
+  <script>
+    /* ---- hero: logo-masked reel reveal (scroll-driven) ---- */
+    (function(){
+      const hero = document.getElementById('top');
+      const sticky = hero.querySelector('.hero-sticky');
+      const video = document.getElementById('reel');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (video){ const p = video.play(); if (p && p.catch) p.catch(()=>{}); }
+      if (reduce) return; // CSS handles the static revealed state
+
+      const easeInOut = (t)=> t<0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+      const clamp = (v,a,b)=> Math.max(a, Math.min(b, v));
+
+      function update(){
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const total = hero.offsetHeight - vh;
+        const top = hero.getBoundingClientRect().top;
+        const p = total > 0 ? clamp(-top/total, 0, 1) : 1;
+
+        const vmin = Math.min(vw, vh), vmax = Math.max(vw, vh);
+        const minHole = vmin * 0.40;
+        const maxHole = vmax * 5.2;
+        const g = clamp(p / 0.55, 0, 1);                 // window grows over first 55%
+        const hole = minHole + (maxHole - minHole) * easeInOut(g);
+
+        const scrim = clamp((p - 0.34) / 0.34, 0, 1);    // scrim fades in mid-reveal
+        const c = clamp((p - 0.56) / 0.30, 0, 1);        // headline fades in late
+        const hintOp = clamp(1 - p / 0.16, 0, 1);
+
+        sticky.style.setProperty('--hole', hole + 'px');
+        sticky.style.setProperty('--scrim', scrim.toFixed(3));
+        sticky.style.setProperty('--hintOp', hintOp.toFixed(3));
+        hero.style.setProperty('--contentOp', c.toFixed(3));
+        hero.style.setProperty('--contentY', ((1 - c) * 26).toFixed(1) + 'px');
+      }
+
+      let ticking = false;
+      const onScrollHero = ()=>{ if(!ticking){ requestAnimationFrame(()=>{ update(); ticking=false; }); ticking=true; } };
+      update();
+      window.addEventListener('scroll', onScrollHero, {passive:true});
+      window.addEventListener('resize', update);
+    })();
+
+    /* ---- nav scroll state ---- */
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+    onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+
+    /* ---- reveal on scroll ---- */
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }});
+    },{threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    /* ---- client marquee (duplicated for seamless loop) ---- */
+    const clients = ['ASTRO','PETRONAS','MAXIS','NESTLÉ','TM','AIRASIA','MDEC','DASEIN','RTIST','GENTING','CELCOM','MAYBANK'];
+    const mk = ()=> clients.map(c=>`<div class="clogo"><span>${c}</span></div>`).join('');
+    document.getElementById('marquee').innerHTML = mk()+mk();
+
+    /* ---- mobile menu ---- */
+    const burger = document.getElementById('burger');
+    burger.addEventListener('click', ()=> document.body.classList.toggle('menu-open'));
+    document.querySelectorAll('.mobile-menu a, .mobile-menu .close').forEach(a=> a.addEventListener('click', ()=> document.body.classList.remove('menu-open')));
+  </script>
+  <script type="text/babel" src="tweaks-app.jsx"></script>
+</body>
+</html>

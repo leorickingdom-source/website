@@ -1,0 +1,7 @@
+# Duplicate source files not referenced by the site (the page uses assets/)
+uploads/
+
+# Local/editor noise
+.DS_Store
+Thumbs.db
+.claude/
