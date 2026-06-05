@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hide and Seeds — Storytelling Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#efece4;
+    --paper-2:#e7e3d9;
+    --ink:#1d1b17;
+    --ink-soft:#54514a;
+    --ink-faint:#b4afa3;
+    --char:#2a2723;
+    --gold:#c9930e;          /* brand-derived, darkened for paper legibility */
+    --gold-fill:#fbc810;     /* actual brand yellow, used on dark placeholders */
+    --line:#1d1b17;
+    --bar:#cdc8bb;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+
+  /* ---------- TOOLBAR ---------- */
+  .toolbar{position:sticky;top:0;z-index:200;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:18px;padding:12px 20px;flex-wrap:wrap;}
+  .toolbar .brand{font-weight:800;letter-spacing:.02em;font-size:15px;display:flex;align-items:center;gap:10px;white-space:nowrap;}
+  .toolbar .brand .dot{width:11px;height:11px;border-radius:50% 50% 50% 0;background:var(--gold-fill);transform:rotate(45deg);display:inline-block;}
+  .toolbar .brand small{font-family:'Space Mono',monospace;font-weight:400;font-size:10px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase;}
+  .toolbar .spacer{flex:1;}
+  .tb-btn{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:transparent;border:1.5px solid #4a4742;border-radius:30px;padding:7px 14px;cursor:pointer;transition:all .15s;}
+  .tb-btn:hover{border-color:var(--gold-fill);}
+  .toggle{display:flex;align-items:center;gap:9px;cursor:pointer;font-family:'Space Mono',monospace;font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.06em;user-select:none;white-space:nowrap;}
+  .toggle .sw{width:34px;height:18px;border-radius:20px;background:#4a4742;position:relative;transition:background .15s;}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--paper);transition:transform .15s;}
+  .toggle.on .sw{background:var(--gold-fill);}
+  .toggle.on .sw::after{transform:translateX(16px);}
+  .toggle.on{color:var(--paper);}
+
+  /* ---------- STAGE ---------- */
+  .stage{max-width:1180px;margin:0 auto;padding:30px 30px 90px;}
+  .dir-meta{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:4px 2px 20px;padding-bottom:16px;border-bottom:2px dashed var(--ink-faint);}
+  .dir-meta h1{font-size:25px;font-weight:900;margin:0;letter-spacing:-.01em;}
+  .dir-meta .tag{font-family:'Caveat',cursive;font-size:23px;color:var(--gold);font-weight:700;}
+  .dir-meta .idx{font-family:'Space Mono',monospace;font-size:11px;color:var(--ink-soft);margin-left:auto;}
+  .dir-meta .blurb{flex-basis:100%;font-family:'Space Mono',monospace;font-size:12px;line-height:1.6;color:var(--ink-soft);max-width:760px;margin-top:2px;}
+
+  /* browser frame */
+  .browser{border:2.5px solid var(--ink);border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:7px 9px 0 rgba(29,27,23,.12);}
+  .bbar{display:flex;align-items:center;gap:7px;background:var(--paper-2);border-bottom:2px solid var(--ink);padding:9px 14px;}
+  .bbar .d{width:11px;height:11px;border-radius:50%;border:1.6px solid var(--ink);}
+  .bbar .url{flex:1;margin-left:12px;background:var(--paper);border:1.6px solid var(--ink-faint);border-radius:30px;padding:4px 14px;font-family:'Space Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .viewport{height:78vh;min-height:560px;overflow-y:auto;overflow-x:hidden;background:var(--paper);position:relative;scroll-behavior:smooth;}
+  .viewport::-webkit-scrollbar{width:11px;}
+  .viewport::-webkit-scrollbar-thumb{background:var(--ink-faint);border-radius:10px;border:3px solid var(--paper);}
+
+  /* ---------- PRIMITIVES ---------- */
+  .media{position:relative;background:var(--char);overflow:hidden;display:flex;align-items:center;justify-content:center;background-image:repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 2px, transparent 2px 13px);}
+  .media .cap{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a59f93;text-align:center;padding:8px 12px;line-height:1.5;z-index:2;}
+  .media .cap b{color:#e9e3d6;display:block;font-size:12px;margin-bottom:3px;}
+  .media .play{position:absolute;width:54px;height:54px;border-radius:50%;border:2px solid #6b6459;display:flex;align-items:center;justify-content:center;z-index:2;}
+  .media .play::after{content:"";border-left:15px solid #8a8275;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px;}
+  .mood-a{background:radial-gradient(70% 90% at 20% 20%, rgba(251,200,16,.5), transparent 60%), linear-gradient(150deg,#3a2f18,#1c1812);}
+  .mood-b{background:radial-gradient(70% 90% at 80% 30%, rgba(91,140,255,.45), transparent 60%), linear-gradient(150deg,#1e2336,#141622);}
+  .mood-c{background:radial-gradient(70% 90% at 30% 80%, rgba(92,196,122,.4), transparent 60%), linear-gradient(150deg,#1d3025,#14201a);}
+  .mood-d{background:radial-gradient(70% 90% at 70% 30%, rgba(220,83,60,.4), transparent 60%), linear-gradient(150deg,#33201c,#1f1614);}
+
+  .bar{height:11px;border-radius:6px;background:var(--bar);display:block;}
+  .bars{display:flex;flex-direction:column;gap:9px;}
+  .h-bar{height:20px;border-radius:7px;background:var(--ink);display:block;}
+  .label{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);}
+  .label.gold{color:var(--gold);}
+  .star{color:var(--gold);font-size:1em;}
+  .btn-wf{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:40px;padding:9px 18px;font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);}
+  .btn-wf.fill{background:var(--gold-fill);border-color:var(--gold-fill);color:#231708;}
+
+  /* big kinetic display word (wireframe stand-in) */
+  .kinetic{font-weight:900;line-height:.86;letter-spacing:-.02em;text-transform:uppercase;}
+  .kinetic .out{color:transparent;-webkit-text-stroke:2px var(--ink);}
+  .kinetic em{font-style:normal;color:var(--gold);}
+
+  /* ---------- PAGE NAV (Noomo-style: logo + Menu) ---------- */
+  .pnav{position:sticky;top:0;z-index:40;display:flex;align-items:center;padding:16px 28px;background:rgba(239,236,228,.86);backdrop-filter:blur(4px);border-bottom:1.5px solid var(--ink-faint);}
+  .pnav .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;}
+  .pnav .logo .seed{width:12px;height:12px;border-radius:50% 50% 50% 0;background:var(--gold-fill);transform:rotate(45deg);}
+  .pnav .mid{margin:0 auto;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);}
+  .pnav .menu{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .pnav .menu .ic{display:flex;flex-direction:column;gap:3px;}
+  .pnav .menu .ic span{width:18px;height:2px;background:var(--ink);display:block;}
+
+  /* ---------- CHAPTER RAIL ---------- */
+  .rail{position:absolute;left:18px;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;gap:14px;}
+  .rail .ch{display:flex;align-items:center;gap:9px;font-family:'Space Mono',monospace;font-size:10px;color:var(--ink-faint);transition:color .25s;}
+  .rail .ch .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-faint);transition:all .25s;}
+  .rail .ch.active{color:var(--ink);}
+  .rail .ch.active .dot{background:var(--gold-fill);border-color:var(--gold);transform:scale(1.3);}
+  .rail .ch .nm{opacity:0;transform:translateX(-4px);transition:all .25s;white-space:nowrap;}
+  .rail .ch.active .nm{opacity:1;transform:none;}
+
+  /* ---------- CHAPTER SECTIONS ---------- */
+  .chap{position:relative;padding:90px 70px;border-bottom:1.5px dashed var(--ink-faint);}
+  .chap-tag{display:flex;align-items:center;gap:12px;margin-bottom:26px;}
+  .chap-tag .no{font-family:'Space Mono',monospace;font-size:12px;color:var(--gold);}
+  .chap-tag .ti{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);}
+  .chap-tag .rule{flex:1;height:1px;background:var(--ink-faint);}
+
+  /* intro */
+  .intro{height:100%;min-height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:40px;position:relative;background:
+    radial-gradient(60% 50% at 50% 40%, rgba(251,200,16,.16), transparent 70%);}
+  .intro .explore{display:inline-flex;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:50px;padding:12px 22px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;}
+  .intro .big{font-size:clamp(44px,11vw,128px);}
+  .intro .pix{position:absolute;width:46px;height:46px;background:
+     conic-gradient(var(--ink) 90deg, transparent 0) 0 0/12px 12px;opacity:.5;}
+  .intro .scrollcue{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .intro .scrollcue .ln{width:1px;height:30px;background:linear-gradient(var(--gold),transparent);}
+
+  /* hero */
+  .hero{padding:70px 70px 80px;position:relative;}
+  .hero .ey{margin-bottom:22px;}
+  .hero .big{font-size:clamp(40px,8vw,104px);}
+  .hero .reelwrap{margin-top:40px;display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:end;}
+  .hero p.lead{font-family:'Space Mono',monospace;font-size:13px;line-height:1.7;color:var(--ink-soft);max-width:380px;}
+
+  /* pinned beat */
+  .beat{position:relative;height:520px;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1.5px dashed var(--ink-faint);}
+  .beat .frame{position:absolute;inset:0;z-index:0;}
+  .beat .scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(95deg, rgba(18,16,12,.82) 0%, rgba(18,16,12,.45) 40%, transparent 70%), linear-gradient(0deg, rgba(18,16,12,.6), transparent 45%);}
+  .beat .info{position:relative;z-index:2;padding:0 70px 48px;color:var(--paper);width:100%;}
+  .beat .info .pmeta{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .beat .info .pmeta .idx{font-family:'Space Mono',monospace;font-size:12px;color:var(--gold-fill);}
+  .beat .info .pmeta .cat{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#cbc6bb;border:1px solid #6b6459;border-radius:30px;padding:5px 12px;}
+  .beat .info h3{font-size:clamp(30px,5vw,60px);font-weight:900;margin:0;letter-spacing:-.01em;line-height:.95;}
+  .beat .info .view{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-family:'Space Mono',monospace;font-size:12px;color:var(--paper);}
+  .beat .info .view .ln{width:32px;height:1px;background:var(--gold-fill);}
+  .beat .asset-tag{position:absolute;top:20px;right:26px;z-index:2;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:rgba(233,227,214,.6);text-transform:uppercase;}
+
+  /* horizontal craft scroll */
+  .hscroll{display:flex;gap:20px;overflow-x:auto;padding:6px 70px 26px;scroll-snap-type:x mandatory;}
+  .hscroll::-webkit-scrollbar{height:9px;}
+  .hscroll::-webkit-scrollbar-thumb{background:var(--ink-faint);border-radius:10px;}
+  .craft{flex:0 0 300px;scroll-snap-align:start;border:2px solid var(--line);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:14px;min-height:280px;background:var(--paper-2);}
+  .craft .no{font-family:'Space Mono',monospace;font-size:12px;color:var(--gold);}
+  .craft h4{font-size:24px;font-weight:800;margin:0;letter-spacing:-.01em;}
+
+  /* stats */
+  .stats{display:flex;gap:50px;flex-wrap:wrap;}
+  .stats .n{font-weight:900;font-size:62px;line-height:1;}
+  .stats .n em{font-style:normal;color:var(--gold);}
+  .stats .l{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-top:8px;}
+
+  /* clients marquee */
+  .clients-rail{display:flex;gap:0;flex-wrap:wrap;border-top:1.5px solid var(--ink-faint);border-bottom:1.5px solid var(--ink-faint);}
+  .clogo{flex:1 1 20%;height:84px;display:flex;align-items:center;justify-content:center;border-right:1.5px dashed var(--ink-faint);border-bottom:1.5px dashed var(--ink-faint);}
+  .clogo span{font-family:'Space Mono',monospace;font-size:11px;color:var(--ink-faint);}
+
+  /* CTA */
+  .cta{text-align:center;padding:110px 40px;position:relative;background:radial-gradient(60% 80% at 50% 120%, rgba(251,200,16,.18), transparent 70%);}
+  .cta .big{font-size:clamp(38px,8vw,100px);}
+  .cta p{font-family:'Space Mono',monospace;font-size:13px;color:var(--ink-soft);margin:22px auto 30px;max-width:440px;line-height:1.7;}
+
+  /* footer */
+  .pfoot{background:var(--ink);color:var(--paper);padding:60px 70px 40px;}
+  .pfoot .mail{color:var(--paper);text-decoration:none;font-size:clamp(26px,4vw,46px);font-weight:800;letter-spacing:-.01em;border-bottom:2px solid var(--gold-fill);display:inline-block;padding-bottom:4px;transition:color .2s;}
+  .pfoot .mail:hover{color:var(--gold-fill);}
+  .pfoot .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:40px;flex-wrap:wrap;gap:20px;}
+  .pfoot .soc{display:flex;gap:18px;font-family:'Space Mono',monospace;font-size:12px;color:#aaa498;}
+  .pfoot .cr{font-family:'Space Mono',monospace;font-size:11px;color:#6b6459;}
+
+  /* annotations */
+  .annot{font-family:'Caveat',cursive;font-weight:600;color:#a8740d;font-size:18px;line-height:1.12;background:rgba(201,147,14,.10);border:1.5px dashed var(--gold);border-radius:12px;padding:8px 12px;margin:14px 0;display:none;}
+  .annot::before{content:"✎ ";opacity:.7;}
+  .annot.side{position:absolute;width:210px;z-index:25;background:var(--paper);box-shadow:3px 4px 0 rgba(29,27,23,.10);line-height:1.05;}
+  body.show-annot .annot{display:block;}
+  .flowtag{position:absolute;z-index:24;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--gold-fill);padding:5px 10px;border-radius:30px;display:none;}
+  body.show-annot .flowtag{display:inline-block;}
+
+  /* fullscreen menu overlay (mock) */
+  .menu-ov{position:absolute;inset:0;z-index:90;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:60px 70px;transform:translateY(-101%);transition:transform .5s cubic-bezier(.16,1,.3,1);}
+  .menu-ov.open{transform:none;}
+  .menu-ov .close{position:absolute;top:24px;right:30px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;}
+  .menu-ov a{font-weight:900;font-size:clamp(36px,8vw,72px);color:var(--paper);text-decoration:none;letter-spacing:-.01em;line-height:1.05;display:flex;align-items:center;gap:16px;}
+  .menu-ov a .no{font-family:'Space Mono',monospace;font-size:13px;font-weight:400;color:var(--gold-fill);}
+  .menu-ov a:hover{color:var(--gold-fill);}
+  .menu-ov .foot{margin-top:40px;display:flex;gap:20px;font-family:'Space Mono',monospace;font-size:12px;color:#aaa498;}
+
+  @media (max-width:760px){
+    .hero .reelwrap{grid-template-columns:1fr;}
+    .chap,.hero{padding-left:30px;padding-right:30px;}
+    .beat .info{padding-left:30px;padding-right:30px;}
+    .hscroll{padding-left:30px;padding-right:30px;}
+    .rail{display:none;}
+  }
+</style>
+</head>
+<body class="show-annot">
+
+  <div class="toolbar">
+    <div class="brand"><span class="dot"></span> HIDE &amp; SEEDS <small>storytelling wireframe</small></div>
+    <div class="spacer"></div>
+    <button class="tb-btn" id="menuDemo">▢ Preview menu</button>
+    <div class="toggle on" id="annotToggle"><span class="sw"></span> Notes</div>
+  </div>
+
+  <div class="stage">
+    <div class="dir-meta">
+      <h1>Storytelling Revamp</h1>
+      <span class="tag">Noomo-style scroll narrative</span>
+      <span class="idx">WIREFRAME · 1 OF 1</span>
+      <p class="blurb">The homepage becomes a scroll-driven <b>story</b>: a loader intro, a kinetic title, then numbered <b>chapters</b> that unfold as you scroll — pinned full-screen project "beats," a horizontal craft chapter, and a narrative arc ending on contact. Minimal nav with a fullscreen Menu overlay. Toggle <b>Notes</b> to see the scroll-interaction callouts; click <b>Preview menu</b> to see the overlay.</p>
+    </div>
+
+    <div class="browser">
+      <div class="bbar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">hideandseeds.com</span></div>
+      <div class="viewport" id="vp">
+
+        <!-- NAV -->
+        <div class="pnav">
+          <div class="logo"><span class="seed"></span> HIDE &amp; SEEDS</div>
+          <div class="mid">THE STUDIO THAT BRINGS IDEAS TO LIFE</div>
+          <div class="menu" id="openMenu">Menu <span class="ic"><span></span><span></span></span></div>
+        </div>
+
+        <!-- CHAPTER RAIL -->
+        <div class="rail" id="rail">
+          <div class="ch" data-ch="0"><span class="dot"></span><span class="nm">Intro</span></div>
+          <div class="ch" data-ch="1"><span class="dot"></span><span class="nm">01 · The Seed</span></div>
+          <div class="ch" data-ch="2"><span class="dot"></span><span class="nm">02 · The Work</span></div>
+          <div class="ch" data-ch="3"><span class="dot"></span><span class="nm">03 · The Craft</span></div>
+          <div class="ch" data-ch="4"><span class="dot"></span><span class="nm">04 · The Proof</span></div>
+          <div class="ch" data-ch="5"><span class="dot"></span><span class="nm">05 · Tell Yours</span></div>
+        </div>
+
+        <!-- INTRO -->
+        <section class="intro chap-anchor" data-ch="0" style="border-bottom:1.5px dashed var(--ink-faint)">
+          <span class="pix" style="top:60px;left:14%;"></span>
+          <span class="pix" style="bottom:80px;right:16%;transform:rotate(12deg);"></span>
+          <div class="annot side" style="top:30px;right:24px;transform:rotate(-1.5deg)">Loader → intro. Big kinetic word builds in letter-by-letter, then "Tap / scroll to explore" reveals the story. Noomo's signature opening.</div>
+          <span class="label gold"><span class="star">✦</span> AWARD-WINNING CG STUDIO · MALAYSIA <span class="star">✦</span></span>
+          <div class="kinetic big">WE BRING<br /><span class="out">IDEAS</span> TO <em>LIFE</em></div>
+          <div class="explore"><span class="star">✦</span> Tap to explore <span class="star">✦</span></div>
+          <div class="scrollcue">Scroll to begin<span class="ln"></span></div>
+        </section>
+
+        <!-- CHAPTER 01 — THE SEED -->
+        <section class="chap chap-anchor" data-ch="1">
+          <div class="annot side" style="top:34px;right:18px;transform:rotate(1.2deg)">PINNED text reveal — the origin story animates line-by-line as you scroll past. Sets the "hide &amp; seed" premise.</div>
+          <div class="chap-tag"><span class="no">(01)</span><span class="ti">The Seed</span><span class="rule"></span></div>
+          <div class="kinetic" style="font-size:clamp(26px,4.4vw,52px);max-width:880px;text-transform:none;line-height:1.04;">
+            Every film starts as a <em>seed</em> — a small idea we hide, nurture, and grow into something <em>cinematic.</em>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:46px;align-items:start;">
+            <div class="bars" style="max-width:460px"><span class="bar" style="width:100%"></span><span class="bar" style="width:96%"></span><span class="bar" style="width:88%"></span><span class="bar" style="width:60%"></span></div>
+            <div class="stats">
+              <div><div class="n"><em>12</em>+</div><div class="l">Years crafting CG</div></div>
+              <div><div class="n">200<em>+</em></div><div class="l">Projects grown</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 02 — THE WORK (pinned beats) -->
+        <section class="chap-anchor" data-ch="2">
+          <div class="chap" style="border-bottom:none;padding-bottom:30px">
+            <div class="chap-tag"><span class="no">(02)</span><span class="ti">The Work · told as scenes</span><span class="rule"></span></div>
+            <div class="annot" style="max-width:620px">Each project is a full-screen "beat": the media <b>pins</b> while its title + credits animate in, then releases into the next. One story at a time — your chosen cinematic-rows idea, dialed up to Noomo's pinned-scene energy.</div>
+          </div>
+          <div class="beat">
+            <span class="flowtag" style="top:18px;left:70px;">▣ Pinned scene · media holds, caption rises</span>
+            <div class="frame mood-a"></div><div class="scrim"></div>
+            <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+            <div class="info"><div class="pmeta"><span class="idx">01</span><span class="cat">Film · CGI</span></div><h3>Echoes of the Wild</h3><span class="view"><span class="ln"></span> Enter the project →</span></div>
+          </div>
+          <div class="beat">
+            <div class="frame mood-c"></div><div class="scrim"></div>
+            <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+            <div class="info"><div class="pmeta"><span class="idx">02</span><span class="cat">Commercial · Animation</span></div><h3>Biji Buddy Bash</h3><span class="view"><span class="ln"></span> Enter the project →</span></div>
+          </div>
+          <div class="beat">
+            <div class="frame mood-b"></div><div class="scrim"></div>
+            <span class="asset-tag">[ replace → film still / 16:9 clip ]</span>
+            <div class="info"><div class="pmeta"><span class="idx">03</span><span class="cat">Cinematic · VFX</span></div><h3>Seeds of Tomorrow</h3><span class="view"><span class="ln"></span> Enter the project →</span></div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 03 — THE CRAFT (horizontal) -->
+        <section class="chap chap-anchor" data-ch="3" style="padding-bottom:50px">
+          <div class="chap-tag"><span class="no">(03)</span><span class="ti">The Craft</span><span class="rule"></span></div>
+          <div style="position:relative">
+            <span class="flowtag" style="top:-2px;right:70px;">⇆ Horizontal scroll chapter</span>
+            <div class="annot side" style="top:64px;right:-6px;transform:rotate(1.5deg)">This chapter scrolls SIDEWAYS — capabilities glide past as cards while the section is pinned. Breaks the vertical rhythm, very Noomo.</div>
+          </div>
+          <div class="hscroll">
+            <div class="craft"><span class="no">A.</span><h4>CG &amp; 3D Production</h4><div class="bars"><span class="bar" style="width:100%"></span><span class="bar" style="width:70%"></span></div><span class="label" style="margin-top:auto">Modeling · Look-dev · Lighting</span></div>
+            <div class="craft"><span class="no">B.</span><h4>Character Animation</h4><div class="bars"><span class="bar" style="width:100%"></span><span class="bar" style="width:64%"></span></div><span class="label" style="margin-top:auto">Rigging · Performance · Motion</span></div>
+            <div class="craft"><span class="no">C.</span><h4>VFX &amp; Compositing</h4><div class="bars"><span class="bar" style="width:100%"></span><span class="bar" style="width:72%"></span></div><span class="label" style="margin-top:auto">FX · Comp · Finishing</span></div>
+            <div class="craft"><span class="no">D.</span><h4>Commercials &amp; Cinematics</h4><div class="bars"><span class="bar" style="width:100%"></span><span class="bar" style="width:58%"></span></div><span class="label" style="margin-top:auto">Concept · Direction · Delivery</span></div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 04 — THE PROOF (clients + news) -->
+        <section class="chap chap-anchor" data-ch="4">
+          <div class="chap-tag"><span class="no">(04)</span><span class="ti">The Proof · trusted storytellers</span><span class="rule"></span></div>
+          <div class="clients-rail">
+            <div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div>
+            <div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div><div class="clogo"><span>LOGO</span></div>
+          </div>
+          <div class="annot" style="max-width:560px">A slow auto-scrolling marquee of client logos (pauses on hover). Latest-news cards can sit just below as a final "what's happening" beat.</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px">
+            <div><div class="media" style="height:120px"><span class="cap">NEWS THUMB</span></div><div class="label gold" style="margin-top:12px">STUDIO · NOV 2025</div><div class="bars" style="margin-top:8px"><span class="bar" style="width:100%"></span><span class="bar" style="width:80%"></span></div></div>
+            <div><div class="media" style="height:120px"><span class="cap">NEWS THUMB</span></div><div class="label gold" style="margin-top:12px">PRESS · THE STAR</div><div class="bars" style="margin-top:8px"><span class="bar" style="width:100%"></span><span class="bar" style="width:80%"></span></div></div>
+            <div><div class="media" style="height:120px"><span class="cap">NEWS THUMB</span></div><div class="label gold" style="margin-top:12px">INTERVIEW · SIN CHEW</div><div class="bars" style="margin-top:8px"><span class="bar" style="width:100%"></span><span class="bar" style="width:80%"></span></div></div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 05 — CTA -->
+        <section class="cta chap-anchor" data-ch="5">
+          <span class="label gold" style="display:block;margin-bottom:18px"><span class="star">✦</span> HAVE AN IDEA? <span class="star">✦</span></span>
+          <div class="kinetic big" style="text-transform:none">Let's tell your<br />story <em>together.</em></div>
+          <p>Tell us what you're dreaming up — we'll help you hide the hard parts and seed something cinematic.</p>
+          <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><span class="btn-wf fill">Start a project →</span><span class="btn-wf">Browse work</span></div>
+        </section>
+
+        <!-- FOOTER -->
+        <div class="pfoot">
+          <a class="mail" href="mailto:hello@hideandseeds.com">hello@hideandseeds.com</a>
+          <div class="row">
+            <div class="soc"><span>Facebook</span><span>LinkedIn</span><span>YouTube</span></div>
+            <div class="soc"><span>Puchong · Selangor · Malaysia</span></div>
+          </div>
+          <div class="row" style="margin-top:24px;border-top:1px solid #3a3631;padding-top:20px">
+            <span class="cr">© 2025 Hide And Seeds Production</span>
+            <span class="cr">Fun &amp; Inspire Impact</span>
+          </div>
+        </div>
+
+        <!-- MENU OVERLAY -->
+        <div class="menu-ov" id="menuOv">
+          <span class="close" id="closeMenu">✕ Close</span>
+          <a href="javascript:void(0)"><span class="no">01</span> Home</a>
+          <a href="javascript:void(0)"><span class="no">02</span> Work</a>
+          <a href="javascript:void(0)"><span class="no">03</span> Studio</a>
+          <a href="javascript:void(0)"><span class="no">04</span> Careers</a>
+          <a href="javascript:void(0)"><span class="no">05</span> Contact</a>
+          <div class="foot"><span><a href="mailto:hello@hideandseeds.com">hello@hideandseeds.com</a></span><span>FB · IN · YT</span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  const vp = document.getElementById('vp');
+
+  /* annotation toggle */
+  document.getElementById('annotToggle').onclick = function(){
+    this.classList.toggle('on');
+    document.body.classList.toggle('show-annot', this.classList.contains('on'));
+  };
+
+  /* menu overlay */
+  const menuOv = document.getElementById('menuOv');
+  const openM = ()=> menuOv.classList.add('open');
+  const closeM = ()=> menuOv.classList.remove('open');
+  document.getElementById('openMenu').onclick = openM;
+  document.getElementById('menuDemo').onclick = openM;
+  document.getElementById('closeMenu').onclick = closeM;
+
+  /* chapter rail highlight via IntersectionObserver inside the scroll container */
+  const rail = document.getElementById('rail');
+  const chips = [...rail.querySelectorAll('.ch')];
+  const anchors = [...vp.querySelectorAll('.chap-anchor')];
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const ch = e.target.getAttribute('data-ch');
+        chips.forEach(c=> c.classList.toggle('active', c.getAttribute('data-ch')===ch));
+      }
+    });
+  }, {root:vp, threshold:0.01, rootMargin:'-45% 0px -45% 0px'});
+  anchors.forEach(a=>io.observe(a));
+
+  /* click a rail chip to jump */
+  chips.forEach(c=>{
+    c.onclick = ()=>{
+      const ch = c.getAttribute('data-ch');
+      const target = anchors.find(a=>a.getAttribute('data-ch')===ch);
+      if(target) vp.scrollTo({top: target.offsetTop - 10, behavior:'smooth'});
+    };
+  });
+</script>
+</body>
+</html>
