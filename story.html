@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hide and Seeds — The Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="story.css" />
+</head>
+<body class="grain">
+
+  <!-- LOADER -->
+  <div class="loader" id="loader">
+    <div class="mark"><img src="assets/hns-logo.png" alt="Hide &amp; Seeds" /></div>
+    <div class="track"><div class="fill"></div></div>
+    <div class="pct">00 %</div>
+  </div>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <span class="tag">Award-winning CG studio · Malaysia</span>
+    <a class="logo" href="#top" aria-label="Hide and Seeds home"><img src="assets/hns-logo.png" alt="Hide &amp; Seeds" /></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">Menu <span class="ic"><span></span><span></span></span></button>
+  </header>
+
+  <!-- CHAPTER RAIL -->
+  <div class="rail" id="rail">
+    <button class="ch" data-target="top"><span class="dot"></span><span class="nm">Intro</span></button>
+    <button class="ch" data-target="seed"><span class="dot"></span><span class="nm">01 · The Seed</span></button>
+    <button class="ch" data-target="work"><span class="dot"></span><span class="nm">02 · The Work</span></button>
+    <button class="ch" data-target="craft"><span class="dot"></span><span class="nm">03 · The Craft</span></button>
+    <button class="ch" data-target="proof"><span class="dot"></span><span class="nm">04 · The Proof</span></button>
+    <button class="ch" data-target="cta"><span class="dot"></span><span class="nm">05 · Tell Yours</span></button>
+  </div>
+
+  <main>
+    <!-- INTRO / HERO -->
+    <section class="intro" id="top" data-screen-label="intro">
+      <div class="bg"></div>
+      <div class="vign"></div>
+      <div class="content wrap">
+        <span class="eyebrow"><span class="star">✦</span> The studio that brings ideas to life</span>
+        <h1><span class="kinetic">We bring <span class="out">ideas</span> to <em>life</em></span></h1>
+        <div class="sub">
+          <p>Hide and Seeds is a CG studio crafting cinematic, commercials, and animation built to make people <em style="color:var(--text);font-style:normal;font-weight:600;">feel</em> something.</p>
+          <div class="cta">
+            <a class="btn solid" href="#work">Enter the story</a>
+            <a class="btn" href="#cta">Start a project</a>
+          </div>
+        </div>
+      </div>
+      <div class="scrollcue">Scroll to begin<span class="ln"></span></div>
+    </section>
+
+    <!-- CH 01 — THE SEED -->
+    <section class="seed" id="seed" data-screen-label="seed">
+      <div class="pin">
+        <div class="wrap">
+          <div class="chap-tag"><span class="no">(01)</span><span class="ti">The Seed</span><span class="rule"></span></div>
+          <p class="statement" id="seedStatement"></p>
+        </div>
+        <div class="foot wrap">
+          <div class="stat"><div class="n"><em>12</em>+</div><div class="l">Years crafting CG</div></div>
+          <div class="stat"><div class="n">200<em>+</em></div><div class="l">Projects grown</div></div>
+          <div class="stat"><div class="n"><em>15</em></div><div class="l">Awards &amp; nods</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 02 — THE WORK (sticky stacking beats) -->
+    <section class="work" id="work" data-screen-label="work">
+      <div class="beat" data-screen-label="beat-featured">
+        <div class="media">
+          <video muted loop playsinline preload="auto">
+            <source src="assets/demoreel.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="scrim"></div>
+        <span class="count">02 — The Work</span>
+        <span class="asset-tag">Showreel 2025 · live</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">★</span><span class="cat">Showreel · 2025</span></div>
+          <h3>The work,<br />in motion.</h3>
+          <a class="view" href="#"><span class="ln"></span> Watch full reel <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="beat" data-screen-label="beat-1">
+        <div class="media"><div class="ph ph-a"></div></div>
+        <div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">01</span><span class="cat">Film · CGI</span></div>
+          <h3>Echoes of the Wild</h3>
+          <a class="view" href="#"><span class="ln"></span> Enter the project <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="beat" data-screen-label="beat-2">
+        <div class="media"><div class="ph ph-c"></div></div>
+        <div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">02</span><span class="cat">Commercial · Animation</span></div>
+          <h3>Biji Buddy Bash</h3>
+          <a class="view" href="#"><span class="ln"></span> Enter the project <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="beat" data-screen-label="beat-3">
+        <div class="media"><div class="ph ph-b"></div></div>
+        <div class="scrim"></div>
+        <span class="asset-tag">[ replace → film still / clip ]</span>
+        <div class="info wrap">
+          <div class="pmeta"><span class="idx">03</span><span class="cat">Cinematic · VFX</span></div>
+          <h3>Seeds of Tomorrow</h3>
+          <a class="view" href="#"><span class="ln"></span> Enter the project <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 03 — THE CRAFT (horizontal pinned) -->
+    <section class="craft" id="craft" data-screen-label="craft">
+      <div class="pin">
+        <div class="head wrap">
+          <div class="chap-tag"><span class="no">(03)</span><span class="ti">The Craft · scroll sideways</span><span class="rule"></span></div>
+          <h2 class="kinetic" style="font-size:clamp(28px,4vw,56px);text-transform:none;">How we <em>grow</em> an idea.</h2>
+        </div>
+        <div class="track" id="craftTrack">
+          <article class="card"><div class="glow"></div><span class="no">A.</span><h4>CG &amp; 3D Production</h4><p>From concept to final frame — worlds and objects built to feel real.</p><span class="tags">Modeling · Look-dev · Lighting</span></article>
+          <article class="card"><div class="glow"></div><span class="no">B.</span><h4>Character Animation</h4><p>Performances with weight and personality, frame by frame.</p><span class="tags">Rigging · Performance · Motion</span></article>
+          <article class="card"><div class="glow"></div><span class="no">C.</span><h4>VFX &amp; Compositing</h4><p>Effects, integration and finishing that hold up on the big screen.</p><span class="tags">FX · Comp · Finishing</span></article>
+          <article class="card"><div class="glow"></div><span class="no">D.</span><h4>Commercials &amp; Cinematics</h4><p>End-to-end production — concept, direction and delivery.</p><span class="tags">Concept · Direction · Delivery</span></article>
+        </div>
+        <div class="prog"><div class="b"></div></div>
+      </div>
+    </section>
+
+    <!-- CH 04 — THE PROOF -->
+    <section class="proof" id="proof" data-screen-label="proof">
+      <div class="wrap">
+        <div class="chap-tag reveal"><span class="no">(04)</span><span class="ti">The Proof · trusted storytellers</span><span class="rule"></span></div>
+      </div>
+      <div class="clients"><div class="marquee" id="marquee"></div></div>
+      <div class="wrap">
+        <div class="news-grid">
+          <article class="ncard reveal">
+            <div class="thumb"><div class="ph-a"></div></div>
+            <div class="body">
+              <span class="date">Studio · Nov 2025</span>
+              <h3>Hide and Seeds 2.2</h3>
+              <p>An upgraded working environment — built to keep challenging ourselves and deliver even greater cinematic work.</p>
+              <span class="more">Read more →</span>
+            </div>
+          </article>
+          <article class="ncard reveal d1">
+            <div class="thumb"><div class="ph-c"></div></div>
+            <div class="body">
+              <span class="date">Press · The Star</span>
+              <h3>Biji Buddy Bash</h3>
+              <p>18 young creators awarded RM55,000 in a design competition we co-organised.</p>
+              <span class="more">Read more →</span>
+            </div>
+          </article>
+          <article class="ncard reveal d2">
+            <div class="thumb"><div class="ph-b"></div></div>
+            <div class="body">
+              <span class="date">Interview · Sin Chew</span>
+              <h3>A Chill Take on Gen Z at Work</h3>
+              <p>The crew sat down with Sin Chew Daily to bust the so-called "Gen Z workplace myths."</p>
+              <span class="more">Read more →</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 05 — CTA -->
+    <section class="cta-band" id="cta" data-screen-label="cta">
+      <div class="glow"></div>
+      <div class="inner wrap">
+        <span class="eyebrow reveal" style="justify-content:center"><span class="star">✦</span> Have an idea? <span class="star">✦</span></span>
+        <h2 class="kinetic" style="margin-top:22px">Let's tell your<br />story <em>together.</em></h2>
+        <p class="reveal d2">Tell us what you're dreaming up — we'll help you hide the hard parts and seed something cinematic.</p>
+        <div class="reveal d2" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+          <a class="btn solid" href="mailto:hello@hideandseeds.com">Start a project →</a>
+          <a class="btn" href="#work">Browse work</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer data-screen-label="footer">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="logo"><img src="assets/hns-logo.png" alt="Hide &amp; Seeds" /></div>
+          <address>Bandar Puteri Puchong<br />47100 Puchong, Selangor, Malaysia<br /><br /><a class="email" href="mailto:hello@hideandseeds.com">hello@hideandseeds.com</a></address>
+        </div>
+        <div><h4>Explore</h4><ul><li><a href="#top">Home</a></li><li><a href="#craft">Services</a></li><li><a href="#work">Portfolio</a></li><li><a href="#seed">Team</a></li></ul></div>
+        <div><h4>More</h4><ul><li><a href="#cta">Career</a></li><li><a href="#proof">News</a></li><li><a href="#cta">Contact</a></li></ul></div>
+        <div><h4>Follow</h4><ul>
+          <li><a href="https://www.facebook.com/hideandseeds" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.linkedin.com/company/hide-and-seeds/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://www.youtube.com/channel/UCpOwu_qczLWLpKOR0KmR1_w" target="_blank" rel="noopener">YouTube</a></li>
+        </ul></div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2025 Hide And Seeds Production. All rights reserved.</span>
+        <span>Fun &amp; Inspire Impact</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MENU OVERLAY -->
+  <div class="menu-ov" id="menuOv">
+    <div class="bg-glow"></div>
+    <button class="close" id="menuClose">Close ✕</button>
+    <nav>
+      <a data-jump href="#top"><span class="no">01</span> Home</a>
+      <a data-jump href="#work"><span class="no">02</span> Work</a>
+      <a data-jump href="#craft"><span class="no">03</span> Services</a>
+      <a data-jump href="#seed"><span class="no">04</span> Studio</a>
+      <a data-jump href="#cta"><span class="no">05</span> Contact</a>
+    </nav>
+    <div class="m-foot">
+      <a href="mailto:hello@hideandseeds.com">hello@hideandseeds.com</a>
+      <a href="https://www.facebook.com/hideandseeds" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.linkedin.com/company/hide-and-seeds/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.youtube.com/channel/UCpOwu_qczLWLpKOR0KmR1_w" target="_blank" rel="noopener">YouTube</a>
+    </div>
+  </div>
+
+  <!-- TWEAKS -->
+  <div id="tweaks-root"></div>
+
+  <script>
+    /* build the seed statement words (manual wrap so scroll-reveal can target them) */
+    (function(){
+      const text = "Every film starts as a |seed| — a small idea we hide, nurture, and grow it into something |cinematic.|";
+      const el = document.getElementById('seedStatement');
+      if(!el) return;
+      let accent = false;
+      text.split(/(\s+)/).forEach(tok=>{
+        if(tok.trim()===''){ el.appendChild(document.createTextNode(tok)); return; }
+        let word = tok, isAccent = false;
+        if(word.startsWith('|')){ isAccent = true; word = word.replace(/\|/g,''); }
+        else if(word.endsWith('|')){ isAccent = true; word = word.replace(/\|/g,''); }
+        const span = document.createElement('span');
+        span.className = 'w' + (isAccent ? ' accent' : '');
+        span.textContent = word;
+        el.appendChild(span);
+      });
+    })();
+  </script>
+  <script src="story.js"></script>
+
+  <!-- React + tweaks -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="tweaks-story.jsx"></script>
+</body>
+</html>
